@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07130f">
+  <title>ملعب | تجربة ثلاثية الأبعاد</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "IBM Plex Sans Arabic", sans-serif;
+      background: #07130f;
+      color: #f3f5ef;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      --muted: #9daaa1;
+      --line: rgb(255 255 255 / 10%);
+      --lime: #c5f36b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse at 50% 57%, rgb(33 71 50 / 28%), transparent 58%),
+        #07130f;
+    }
+
+    .page { width: min(1440px, 100%); margin: 0 auto; padding: 28px 5.2vw 24px; }
+    .topbar, .brand, .top-actions, .eyebrow, .scene-toolbar, .control-group, .footer { display: flex; align-items: center; }
+    .topbar { justify-content: space-between; gap: 20px; }
+    .brand { gap: 12px; }
+    .brand-mark {
+      display: grid;
+      width: 40px;
+      height: 40px;
+      place-items: center;
+      border: 1px solid rgb(197 243 107 / 36%);
+      border-radius: 13px;
+      color: var(--lime);
+      background: rgb(197 243 107 / 8%);
+    }
+    .brand-mark svg { width: 21px; height: 21px; }
+    .brand-name { font-size: 15px; font-weight: 700; letter-spacing: -.3px; }
+    .brand-caption { margin-top: 1px; color: var(--muted); font-size: 11px; }
+    .top-actions { gap: 10px; }
+    .live-badge, .icon-button, .scene-toolbar button {
+      border: 1px solid var(--line);
+      color: inherit;
+      background: rgb(255 255 255 / 4%);
+    }
+    .live-badge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; color: #d3ddd5; font-size: 12px; }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 12px var(--lime); }
+    .icon-button { display: grid; width: 37px; height: 37px; place-items: center; border-radius: 12px; cursor: pointer; }
+    .icon-button svg { width: 17px; height: 17px; }
+
+    main { padding-top: clamp(42px, 7vh, 76px); }
+    .intro { text-align: center; }
+    .eyebrow { justify-content: center; gap: 9px; color: var(--lime); font-size: 11px; font-weight: 600; letter-spacing: .3px; }
+    .eyebrow::before, .eyebrow::after { width: 22px; height: 1px; content: ""; background: rgb(197 243 107 / 46%); }
+    h1 { margin: 12px 0 7px; font-size: clamp(30px, 4vw, 48px); line-height: 1.25; letter-spacing: -1.5px; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .stadium-wrap { position: relative; width: 100%; height: clamp(370px, 51vw, 580px); margin: 7px auto 0; }
+    #stadium { display: block; width: 100%; height: 100%; outline: none; cursor: grab; touch-action: none; }
+    #stadium:active { cursor: grabbing; }
+    .scene-vignette { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, #07130f 0%, transparent 13%, transparent 87%, #07130f 100%), linear-gradient(0deg, #07130f 0%, transparent 20%, transparent 84%, #07130f 100%); }
+    .scene-toolbar { position: absolute; z-index: 1; right: 50%; bottom: 20px; gap: 7px; transform: translateX(50%); }
+    .scene-toolbar button { display: inline-flex; align-items: center; gap: 7px; min-height: 37px; padding: 0 12px; border-radius: 11px; font: inherit; font-size: 11px; cursor: pointer; backdrop-filter: blur(12px); transition: border-color .2s, background .2s; }
+    .scene-toolbar button:hover, .icon-button:hover { border-color: rgb(197 243 107 / 45%); background: rgb(197 243 107 / 9%); }
+    .scene-toolbar svg { width: 15px; height: 15px; color: var(--lime); }
+    .drag-hint { position: absolute; top: 50%; right: 22px; display: flex; align-items: center; gap: 8px; color: #aeb9b0; font-size: 11px; opacity: .8; pointer-events: none; transform: translateY(-50%); writing-mode: vertical-rl; }
+    .drag-hint::before { width: 1px; height: 29px; content: ""; background: linear-gradient(transparent, var(--lime), transparent); }
+
+    .details { display: flex; justify-content: center; margin-top: -1px; }
+    .stats { display: flex; gap: clamp(22px, 5vw, 70px); margin: 0; padding: 0; list-style: none; }
+    .stats li { display: flex; align-items: center; gap: 10px; }
+    .stat-icon { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid var(--line); border-radius: 11px; color: var(--lime); background: rgb(255 255 255 / 3%); }
+    .stat-icon svg { width: 16px; height: 16px; }
+    .stat-value { font-size: 13px; font-weight: 600; }
+    .stat-label { margin-top: 1px; color: var(--muted); font-size: 10px; }
+    .footer { justify-content: center; gap: 7px; margin-top: 30px; color: #718077; font-size: 10px; }
+    .footer span { color: var(--lime); }
+
+    @media (max-width: 650px) {
+      .page { padding: 18px 18px 22px; }
+      .topbar { gap: 8px; }
+      .brand-caption { font-size: 10px; }
+      .live-badge { padding: 7px 9px; font-size: 10px; }
+      main { padding-top: 48px; }
+      .subtitle { max-width: 290px; margin: 0 auto; font-size: 12px; line-height: 1.8; }
+      .stadium-wrap { height: 390px; margin-top: 4px; }
+      .scene-vignette { background: linear-gradient(90deg, #07130f 0%, transparent 7%, transparent 93%, #07130f 100%), linear-gradient(0deg, #07130f 0%, transparent 18%, transparent 90%, #07130f 100%); }
+      .drag-hint { right: 5px; font-size: 9px; }
+      .scene-toolbar { bottom: 12px; gap: 5px; }
+      .scene-toolbar button { min-height: 35px; padding: 0 9px; font-size: 10px; }
+      .stats { gap: 16px; }
+      .stats li { gap: 7px; }
+      .stat-icon { width: 30px; height: 30px; }
+      .stat-value { font-size: 11px; }
+      .stat-label { font-size: 9px; }
+      .footer { margin-top: 24px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19V8.5a2 2 0 0 1 1-1.73l6-3.46a2 2 0 0 1 2 0l6 3.46a2 2 0 0 1 1 1.73V19M2.5 20h19M7 10v5m5-8v8m5-5v5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div>
+          <div class="brand-name">مَلعَب</div>
+          <div class="brand-caption">مساحة تجمعنا</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="live-badge"><span class="live-dot"></span> تجربة تفاعلية</div>
+        <button class="icon-button" id="theme-button" type="button" aria-label="تفعيل أجواء النهار" title="تفعيل أجواء النهار">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <div class="eyebrow">حيث تبدأ الحكاية</div>
+        <h1 id="page-title">اللعبة أجمل من كل زاوية</h1>
+        <p class="subtitle">اكتشف الملعب بتجربة ثلاثية الأبعاد — اسحب لتدور حوله، وقرّب لتفاصيل أكثر.</p>
+      </section>
+
+      <section class="stadium-wrap" aria-label="نموذج ثلاثي الأبعاد لملعب كرة قدم">
+        <canvas id="stadium" aria-label="ملعب كرة قدم ثلاثي الأبعاد قابل للدوران والتكبير"></canvas>
+        <div class="scene-vignette" aria-hidden="true"></div>
+        <div class="drag-hint" aria-hidden="true">اسحب لاستكشاف الملعب</div>
+        <div class="scene-toolbar" aria-label="أدوات عرض الملعب">
+          <button id="rotate-button" type="button" aria-pressed="true" title="إيقاف أو تشغيل الدوران التلقائي">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg>
+            <span>إيقاف الدوران</span>
+          </button>
+          <button id="zoom-button" type="button" title="تكبير الملعب">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5M10.8 7.8v6m-3-3h6"/></svg>
+            <span>تكبير</span>
+          </button>
+          <button id="reset-button" type="button" title="إعادة العرض إلى الوضع الأصلي">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2.6 6.4L3 15"/><path d="M3 20v-5h5"/></svg>
+            <span>إعادة</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="details" aria-label="معلومات الملعب">
+        <ul class="stats">
+          <li>
+            <span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7h18v13H3zM7 7V4h10v3m-8 5h6m-3-3v6"/></svg></span>
+            <span><span class="stat-value">68 × 105 م</span><br><span class="stat-label">أبعاد الملعب</span></span>
+          </li>
+          <li>
+            <span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3 4 7v5c0 5 3.4 8 8 9 4.6-1 8-4 8-9V7l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <span><span class="stat-value">عشب طبيعي</span><br><span class="stat-label">أرضية اللعب</span></span>
+          </li>
+          <li>
+            <span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 3v2m0 14v2M4.2 4.2l1.4 1.4m12.8 12.8 1.4 1.4M3 12h2m14 0h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/><circle cx="12" cy="12" r="5"/></svg></span>
+            <span><span class="stat-value">ليلي ونهاري</span><br><span class="stat-label">أجواء متغيرة</span></span>
+          </li>
+        </ul>
+      </section>
+    </main>
+    <footer class="footer"><span>✦</span> صُمّم لعشاق اللعبة</footer>
+  </div>
+
+  <script type="module">
+    import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+
+    const canvas = document.querySelector("#stadium");
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color("#07130f");
+    scene.fog = new THREE.Fog("#07130f", 27, 58);
+
+    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+
+    scene.add(new THREE.HemisphereLight("#d9f4e3", "#13231a", 2.1));
+    const keyLight = new THREE.DirectionalLight("#f0ffe3", 3.4);
+    keyLight.position.set(-8, 15, 9);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.left = -22;
+    keyLight.shadow.camera.right = 22;
+    keyLight.shadow.camera.top = 22;
+    keyLight.shadow.camera.bottom = -22;
+    scene.add(keyLight);
+
+    const stadium = new THREE.Group();
+    scene.add(stadium);
+
+    function box(parent, width, height, depth, material, x, y, z, castShadow = false) {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), material);
+      mesh.position.set(x, y, z);
+      mesh.castShadow = castShadow;
+      mesh.receiveShadow = true;
+      parent.add(mesh);
+      return mesh;
+    }
+
+    const darkBase = new THREE.MeshStandardMaterial({ color: "#101c17", roughness: 0.8 });
+    const pitchBase = new THREE.MeshStandardMaterial({ color: "#23683e", roughness: 0.95 });
+    const lineMaterial = new THREE.MeshBasicMaterial({ color: "#d8e8d4" });
+    const seatMaterials = [
+      new THREE.MeshStandardMaterial({ color: "#18533d", roughness: 0.85 }),
+      new THREE.MeshStandardMaterial({ color: "#24744f", roughness: 0.82 }),
+      new THREE.MeshStandardMaterial({ color: "#153e36", roughness: 0.88 }),
+      new THREE.MeshStandardMaterial({ color: "#a2ca69", roughness: 0.8 })
+    ];
+
+    box(stadium, 21.3, 0.8, 31.3, darkBase, 0, 0, 0, true);
+    box(stadium, 19.6, 0.12, 29.6, new THREE.MeshStandardMaterial({ color: "#172d20", roughness: 1 }), 0, 0.45, 0);
+
+    const pitch = new THREE.Group();
+    pitch.position.y = 0.53;
+    stadium.add(pitch);
+    box(pitch, 13.6, 0.07, 23.6, pitchBase, 0, 0, 0);
+
+    const stripeMaterials = [
+      new THREE.MeshStandardMaterial({ color: "#2e814b", roughness: 1 }),
+      new THREE.MeshStandardMaterial({ color: "#286f42", roughness: 1 })
+    ];
+    for (let i = 0; i < 10; i++) {
+      box(pitch, 1.36, 0.012, 23.55, stripeMaterials[i % 2], -6.12 + i * 1.36, 0.041, 0);
+    }
+
+    const field = new THREE.Group();
+    field.position.y = 0.052;
+    pitch.add(field);
+    function line(width, depth, x, z) {
+      box(field, width, 0.018, depth, lineMaterial, x, 0, z);
+    }
+    line(13.1, 0.07, 0, -11.2); line(13.1, 0.07, 0, 11.2);
+    line(0.07, 22.4, -6.52, 0); line(0.07, 22.4, 6.52, 0);
+    line(0.07, 22.4, 0, 0); line(13.1, 0.07, 0, 0);
+
+    const circle = new THREE.Mesh(new THREE.TorusGeometry(1.8, 0.035, 6, 64), lineMaterial);
+    circle.rotation.x = Math.PI / 2;
+    circle.position.y = 0.012;
+    field.add(circle);
+    const centerSpot = new THREE.Mesh(new THREE.CircleGeometry(0.075, 16), lineMaterial);
+    centerSpot.rotation.x = -Math.PI / 2;
+    centerSpot.position.y = 0.012;
+    field.add(centerSpot);
+
+    for (const end of [-1, 1]) {
+      const z = end * 9.2;
+      const depthDirection = end;
+      line(6.1, 0.055, 0, z);
+      line(0.055, 4.1, -3.05, z - depthDirection * 2.05);
+      line(0.055, 4.1, 3.05, z - depthDirection * 2.05);
+      const sixZ = end * 10.35;
+      line(2.5, 0.05, 0, sixZ);
+      line(0.05, 1.8, -1.25, sixZ - depthDirection * 0.9);
+      line(0.05, 1.8, 1.25, sixZ - depthDirection * 0.9);
+
+      const goal = new THREE.Group();
+      const goalMaterial = new THREE.MeshStandardMaterial({ color: "#ecf4e9", roughness: 0.4, metalness: 0.15 });
+      const goalZ = end * 11.3;
+      const postHeight = 1.05;
+      for (const x of [-1, 1]) {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, postHeight, 8), goalMaterial);
+        post.position.set(x, postHeight / 2 + 0.55, goalZ);
+        goal.add(post);
+      }
+      const crossbar = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 2, 8), goalMaterial);
+      crossbar.rotation.z = Math.PI / 2;
+      crossbar.position.set(0, postHeight + 0.55, goalZ);
+      goal.add(crossbar);
+      stadium.add(goal);
+    }
+
+    const standMaterial = new THREE.MeshStandardMaterial({ color: "#172a22", roughness: 0.87 });
+    const standInner = 7.35;
+    const standOuter = 12.2;
+    const standBottom = 1.05;
+    for (let tier = 0; tier < 4; tier++) {
+      const inner = standInner + tier * 0.88;
+      const outer = standOuter - tier * 0.38;
+      const y = standBottom + tier * 0.76;
+      const length = (outer - inner) * 0.52;
+      const center = (outer + inner) * 0.5;
+      for (const zSign of [-1, 1]) {
+        const longStand = box(stadium, 18.1 - tier * 0.7, 0.72, length, standMaterial, 0, y, zSign * center, true);
+        longStand.rotation.x = zSign * -0.035;
+      }
+      for (const xSign of [-1, 1]) {
+        const endStand = box(stadium, length, 0.72, 26.4 - tier * 1.1, standMaterial, xSign * center, y, 0, true);
+        endStand.rotation.z = xSign * 0.035;
+      }
+
+      const count = tier === 0 ? 170 : 128;
+      for (let i = 0; i < count; i++) {
+        const t = (i / (count - 1) - 0.5) * 2;
+        const material = seatMaterials[(i * 13 + tier * 7) % seatMaterials.length];
+        const seatWidth = tier === 0 ? 0.16 : 0.19;
+        const zPos = (standInner + tier * 0.87) * Math.sign(t || 1) + Math.abs(t) * 1.85;
+        const xPos = t * (8.55 - tier * 0.3);
+        box(stadium, seatWidth, 0.18, 0.24, material, xPos, y + 0.43, zPos, false);
+        const xEnd = (standInner + tier * 0.87) * Math.sign(t || 1) + Math.abs(t) * 1.85;
+        const zEnd = t * (11.7 - tier * 0.35);
+        box(stadium, 0.24, 0.18, seatWidth, material, xEnd, y + 0.43, zEnd, false);
+      }
+    }
+
+    const fascia = new THREE.MeshStandardMaterial({ color: "#9bc853", emissive: "#38691d", emissiveIntensity: 0.35, roughness: 0.55 });
+    for (const zSign of [-1, 1]) box(stadium, 17.8, 0.12, 0.1, fascia, 0, 1.2, zSign * 7.2);
+    for (const xSign of [-1, 1]) box(stadium, 0.1, 0.12, 25.8, fascia, xSign * 7.2, 1.2, 0);
+
+    const rimMaterial = new THREE.MeshStandardMaterial({ color: "#233b30", roughness: 0.55, metalness: 0.25 });
+    for (const zSign of [-1, 1]) box(stadium, 19.2, 0.48, 0.78, rimMaterial, 0, 4.35, zSign * 12.45);
+    for (const xSign of [-1, 1]) box(stadium, 0.78, 0.48, 27.1, rimMaterial, xSign * 12.45, 4.35, 0);
+
+    const lampMaterial = new THREE.MeshBasicMaterial({ color: "#fff6ce" });
+    const lampGlow = new THREE.PointLight("#d8ffbb", 18, 9);
+    for (const xSign of [-1, 1]) {
+      for (const zSign of [-1, 1]) {
+        const x = xSign * 9.3;
+        const z = zSign * 11.8;
+        box(stadium, 0.16, 2.6, 0.16, rimMaterial, x, 3.3, z);
+        box(stadium, 1.5, 0.1, 0.3, lampMaterial, x, 4.68, z);
+        const light = lampGlow.clone();
+        light.position.set(x, 4.35, zSign * 8);
+        stadium.add(light);
+      }
+    }
+
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: "#08130e", roughness: 1 }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -0.44;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const target = new THREE.Vector3(0, 1.1, 0);
+    const cameraState = { theta: 0.55, phi: 1.03, radius: 34, autoRotate: true, dragging: false, lastX: 0, lastY: 0 };
+    const initial = { theta: 0.55, phi: 1.03, radius: 34 };
+    function updateCamera() {
+      camera.position.set(
+        target.x + cameraState.radius * Math.sin(cameraState.phi) * Math.sin(cameraState.theta),
+        target.y + cameraState.radius * Math.cos(cameraState.phi),
+        target.z + cameraState.radius * Math.sin(cameraState.phi) * Math.cos(cameraState.theta)
+      );
+      camera.lookAt(target);
+    }
+    updateCamera();
+
+    function resize() {
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      if (!width || !height) return;
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+    }
+    new ResizeObserver(resize).observe(canvas);
+    resize();
+
+    canvas.addEventListener("pointerdown", (event) => {
+      cameraState.dragging = true;
+      cameraState.lastX = event.clientX;
+      cameraState.lastY = event.clientY;
+      cameraState.autoRotate = false;
+      canvas.setPointerCapture(event.pointerId);
+      updateRotateButton();
+    });
+    canvas.addEventListener("pointermove", (event) => {
+      if (!cameraState.dragging) return;
+      cameraState.theta -= (event.clientX - cameraState.lastX) * 0.008;
+      cameraState.phi = THREE.MathUtils.clamp(cameraState.phi + (event.clientY - cameraState.lastY) * 0.006, 0.48, 1.35);
+      cameraState.lastX = event.clientX;
+      cameraState.lastY = event.clientY;
+      updateCamera();
+    });
+    function stopDrag() { cameraState.dragging = false; }
+    canvas.addEventListener("pointerup", stopDrag);
+    canvas.addEventListener("pointercancel", stopDrag);
+    canvas.addEventListener("wheel", (event) => {
+      event.preventDefault();
+      cameraState.radius = THREE.MathUtils.clamp(cameraState.radius + event.deltaY * 0.018, 24, 44);
+      updateCamera();
+    }, { passive: false });
+
+    const rotateButton = document.querySelector("#rotate-button");
+    function updateRotateButton() {
+      rotateButton.setAttribute("aria-pressed", String(cameraState.autoRotate));
+      rotateButton.querySelector("span").textContent = cameraState.autoRotate ? "إيقاف الدوران" : "تشغيل الدوران";
+    }
+    rotateButton.addEventListener("click", () => {
+      cameraState.autoRotate = !cameraState.autoRotate;
+      updateRotateButton();
+    });
+    document.querySelector("#zoom-button").addEventListener("click", () => {
+      cameraState.radius = Math.max(24, cameraState.radius - 3);
+      updateCamera();
+    });
+    document.querySelector("#reset-button").addEventListener("click", () => {
+      Object.assign(cameraState, initial, { autoRotate: true });
+      updateCamera();
+      updateRotateButton();
+    });
+
+    let nightMode = true;
+    const themeButton = document.querySelector("#theme-button");
+    themeButton.addEventListener("click", () => {
+      nightMode = !nightMode;
+      scene.background.set(nightMode ? "#07130f" : "#182923");
+      scene.fog.color.set(nightMode ? "#07130f" : "#182923");
+      keyLight.intensity = nightMode ? 3.4 : 4.2;
+      themeButton.setAttribute("aria-label", nightMode ? "تفعيل أجواء النهار" : "تفعيل أجواء الليل");
+      themeButton.title = nightMode ? "تفعيل أجواء النهار" : "تفعيل أجواء الليل";
+      themeButton.innerHTML = nightMode
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.9 13A8.5 8.5 0 0 1 11 3.1 8.5 8.5 0 1 0 20.9 13Z"/></svg>';
+    });
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const elapsed = clock.getElapsedTime();
+      if (cameraState.autoRotate && !cameraState.dragging) {
+        cameraState.theta += 0.0016;
+        updateCamera();
+      }
+      stadium.position.y = Math.sin(elapsed * 0.6) * 0.045;
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
